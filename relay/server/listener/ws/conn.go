@@ -2,7 +2,6 @@ package ws
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -101,15 +100,7 @@ func (c *Conn) isClosed() bool {
 }
 
 func (c *Conn) ioErrHandling(err error) error {
-	if c.isClosed() {
-		return net.ErrClosed
-	}
-
-	var wErr *websocket.CloseError
-	if !errors.As(err, &wErr) {
-		return err
-	}
-	if wErr.Code == websocket.StatusNormalClosure {
+	if c.isClosed() || websocket.CloseStatus(err) == websocket.StatusNormalClosure {
 		return net.ErrClosed
 	}
 	return err
